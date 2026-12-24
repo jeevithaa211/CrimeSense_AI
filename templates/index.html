@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrimeSense AI — Intelligent Crime Pattern Analysis &amp; 2027 Forecasting</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Leaflet & MarkerCluster -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#csGrad)" fill-opacity="0.2" stroke="url(#csGrad)" stroke-width="2"/>
+            <path d="M20 9L29 13.5V20.5C29 25.8 25.1 30.2 20 31.8C14.9 30.2 11 25.8 11 20.5V13.5L20 9Z" stroke="#38bdf8" stroke-width="1.8"/>
+            <circle cx="20" cy="20" r="3.2" fill="#14b8a6"/>
+            <path d="M20 13.5V16.8M20 23.2V26.5M13.5 20H16.8M23.2 20H26.5" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="csGrad" x1="0" y1="0" x2="40" y2="40">
+                <stop stop-color="#38bdf8"/>
+                <stop offset="1" stop-color="#14b8a6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">CrimeSense AI</span>
+          <span class="brand-sub">Bengaluru Analytics</span>
+        </div>
+        <button id="sidebarCloseBtn" class="icon-btn mobile-only" aria-label="Close navigation">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Primary Navigation">
+        <div class="nav-group-label">Overview</div>
+        <button class="nav-item active" data-section="home"><i class="fa-solid fa-house"></i><span>Home</span></button>
+        <button class="nav-item" data-section="dashboard"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></button>
+
+        <div class="nav-group-label">Geospatial Intelligence</div>
+        <button class="nav-item" data-section="map"><i class="fa-solid fa-map-location-dot"></i><span>Interactive Crime Map</span></button>
+        <button class="nav-item" data-section="heatmap"><i class="fa-solid fa-fire"></i><span>Crime Heatmap</span></button>
+
+        <div class="nav-group-label">Analytics &amp; AI</div>
+        <button class="nav-item" data-section="analysis"><i class="fa-solid fa-microscope"></i><span>Crime Analysis</span></button>
+        <button class="nav-item" data-section="prediction"><i class="fa-solid fa-wand-magic-sparkles"></i><span>2027 Crime Prediction</span></button>
+        <button class="nav-item" data-section="forecast-map"><i class="fa-solid fa-earth-asia"></i><span>Forecast Map</span></button>
+        <button class="nav-item" data-section="explainer"><i class="fa-solid fa-brain"></i><span>AI Trend Explainer</span></button>
+        <button class="nav-item" data-section="chat"><i class="fa-solid fa-comments"></i><span>Ask CrimeSense AI</span></button>
+
+        <div class="nav-group-label">Tools &amp; Reports</div>
+        <button class="nav-item" data-section="compare"><i class="fa-solid fa-code-compare"></i><span>Smart Comparison</span></button>
+        <button class="nav-item" data-section="calendar"><i class="fa-solid fa-calendar-days"></i><span>Crime Pattern Calendar</span></button>
+        <button class="nav-item" data-section="reports"><i class="fa-solid fa-file-pdf"></i><span>Download Reports</span></button>
+        <button class="nav-item" data-section="about"><i class="fa-solid fa-circle-info"></i><span>About Project</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <div>
+            <div class="status-title">Study City</div>
+            <div class="status-val">Bengaluru, KA</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrap">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebarToggleBtn" class="icon-btn mobile-only" aria-label="Open navigation">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h1 id="topbarTitle" class="topbar-title">CrimeSense AI</h1>
+            <p id="topbarSubtitle" class="topbar-subtitle">Intelligent Crime Pattern Analysis, Interactive Crime Mapping &amp; 2027 Forecasting</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="dataset-badge" id="activeDatasetBadge" title="Active dataset">
+            <i class="fa-solid fa-database"></i>
+            <span id="activeDatasetLabel">Loading dataset...</span>
+          </div>
+          <button id="openUploadModalBtn" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Upload Dataset</span>
+          </button>
+          <button id="quickPdfBtn" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-file-arrow-down"></i>
+            <span>PDF Report</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Loading Overlay -->
+      <div id="globalLoader" class="loader-bar hidden" aria-live="polite">
+        <div class="loader-progress"></div>
+        <span id="loaderText">Processing dataset &amp; models...</span>
+      </div>
+
+      <!-- Toast Container -->
+      <div id="toastContainer" class="toast-container"></div>
+
+      <!-- Sections Container -->
+      <main class="content-area">
+
+        <!-- 1. HOME -->
+        <section id="sec-home" class="page-section active">
+          <div class="hero-card glass-card">
+            <div class="hero-content">
+              <div class="hero-eyebrow">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Selected Study Location: Bengaluru Metropolitan Region</span>
+              </div>
+              <h2 class="hero-heading">Intelligent Crime Pattern Analysis &amp; Prediction</h2>
+              <p class="hero-desc">
+                <strong>CrimeSense AI</strong> is a full-stack spatial analytics and time-series intelligence platform
+                engineered with Python Flask, Pandas, Prophet, Scikit-learn, Leaflet.js, and ReportLab. It transforms
+                historical Bengaluru incident records into interactive geospatial heatmaps, statistical anomaly alerts,
+                natural-language briefings, and validated <strong>2027 forecast estimates</strong>.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-primary btn-lg" data-goto="dashboard">
+                  <i class="fa-solid fa-gauge-high"></i>
+                  <span>Explore Dashboard</span>
+                </button>
+                <button class="btn btn-teal btn-lg" data-goto="map">
+                  <i class="fa-solid fa-map-location-dot"></i>
+                  <span>Explore Crime Map</span>
+                </button>
+                <button class="btn btn-outline btn-lg" data-goto="prediction">
+                  <i class="fa-solid fa-chart-area"></i>
+                  <span>2027 Forecast</span>
+                </button>
+              </div>
+            </div>
+            <div class="hero-telemetry">
+              <div class="telemetry-panel">
+                <div class="telemetry-header">
+                  <span>LIVE DATASET TELEMETRY</span>
+                  <span class="badge badge-teal">Verified CSV</span>
+                </div>
+                <div class="telemetry-grid">
+                  <div class="tele-item">
+                    <span class="tele-label">Total Records</span>
+                    <strong class="tele-val" id="homeTotalRecords">--</strong>
+                  </div>
+                  <div class="tele-item">
+                    <span class="tele-label">Date Range</span>
+                    <strong class="tele-val mono" id="homeDateRange">--</strong>
+                  </div>
+                  <div class="tele-item">
+                    <span class="tele-label">Bengaluru Areas</span>
+                    <strong class="tele-val" id="homeAreasCount">--</strong>
+                  </div>
+                  <div class="tele-item">
+                    <span class="tele-label">Crime Categories</span>
+                    <strong class="tele-val" id="homeCatsCount">--</strong>
+                  </div>
+                </div>
+                <div class="tele-foot" id="homeForecastFoot">
+                  <i class="fa-solid fa-sparkles"></i>
+                  <span>Prophet 2027 engine ready</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header mt-24">
+            <h3>Platform Capabilities &amp; Research Modules</h3>
+            <p>Every statistic, map marker, anomaly alert, and 2027 estimate is computed dynamically from your active dataset.</p>
+          </div>
+
+          <div class="features-grid">
+            <div class="feature-card glass-card" data-goto="dashboard">
+              <div class="feature-icon blue"><i class="fa-solid fa-chart-pie"></i></div>
+              <h4>Analytics Dashboard</h4>
+              <p>Dynamic KPI cards, monthly trends, category shares, area rankings, and year-over-year comparisons.</p>
+            </div>
+            <div class="feature-card glass-card" data-goto="map">
+              <div class="feature-icon teal"><i class="fa-solid fa-map-pin"></i></div>
+              <h4>Interactive Bengaluru Map</h4>
+              <p>Clustered Leaflet markers styled by category with location search, date/year filters, and rich popups.</p>
+            </div>
+            <div class="feature-card glass-card" data-goto="heatmap">
+              <div class="feature-icon amber"><i class="fa-solid fa-fire-flame-curved"></i></div>
+              <h4>Dynamic Crime Heatmap</h4>
+              <p>Filterable spatial concentration overlay with transparent disclaimers on incident density vs risk.</p>
+            </div>
+            <div class="feature-card glass-card" data-goto="prediction">
+              <div class="feature-icon purple"><i class="fa-solid fa-brain"></i></div>
+              <h4>2027 Prophet Forecasting</h4>
+              <p>Monthly Jan–Dec 2027 estimates with 80% uncertainty intervals, MAE/RMSE/MSE metrics, and category slices.</p>
+            </div>
+            <div class="feature-card glass-card" data-goto="forecast-map">
+              <div class="feature-icon blue"><i class="fa-solid fa-globe"></i></div>
+              <h4>2027 Geographical Forecast</h4>
+              <p>Switch between historical baselines and 2027 area-level monthly projections at verified centroids.</p>
+            </div>
+            <div class="feature-card glass-card" data-goto="chat">
+              <div class="feature-icon teal"><i class="fa-solid fa-robot"></i></div>
+              <h4>Ask CrimeSense AI</h4>
+              <p>Dataset-grounded assistant and plain-English trend explainer plus anomaly detection and PDF exports.</p>
+            </div>
+          </div>
+
+          <div class="glass-card mt-24 about-preview">
+            <div>
+              <h3>About the Project</h3>
+              <p>
+                Built as a comprehensive academic AI analytics system, CrimeSense AI bridges raw municipal crime logs
+                and decision-ready urban insight. Rather than hardcoding static numbers or overclaiming predictive certainty,
+                the platform pairs empirical data cleaning (SQLite audit logs, coordinate verification, duplicate pruning)
+                with transparent time-series evaluation and responsible visual disclaimers.
+              </p>
+            </div>
+            <button class="btn btn-outline" data-goto="about">Read Full Architecture <i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </section>
+
+        <!-- 2. DASHBOARD -->
+        <section id="sec-dashboard" class="page-section">
+          <div class="kpi-grid">
+            <div class="kpi-card glass-card">
+              <div class="kpi-top">
+                <span>Total Recorded Incidents</span>
+                <i class="fa-solid fa-shield-halved kpi-icon blue"></i>
+              </div>
+              <div class="kpi-value" id="kpiTotal">--</div>
+              <div class="kpi-meta" id="kpiTotalMeta">--</div>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-top">
+                <span>Monthly Average</span>
+                <i class="fa-solid fa-calendar-check kpi-icon teal"></i>
+              </div>
+              <div class="kpi-value" id="kpiMonthlyAvg">--</div>
+              <div class="kpi-meta" id="kpiPeakLowMeta">--</div>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-top">
+                <span>Highest Crime Category</span>
+                <i class="fa-solid fa-layer-group kpi-icon amber"></i>
+              </div>
+              <div class="kpi-value small-val" id="kpiTopCat">--</div>
+              <div class="kpi-meta" id="kpiTopCatMeta">--</div>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-top">
+                <span>Highest Recorded Area</span>
+                <i class="fa-solid fa-location-crosshairs kpi-icon purple"></i>
+              </div>
+              <div class="kpi-value small-val" id="kpiTopArea">--</div>
+              <div class="kpi-meta" id="kpiTopAreaMeta">--</div>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-top">
+                <span>Year-over-Year Change</span>
+                <i class="fa-solid fa-arrow-trend-up kpi-icon blue"></i>
+              </div>
+              <div class="kpi-value" id="kpiYoY">--</div>
+              <div class="kpi-meta" id="kpiYoYMeta">--</div>
+            </div>
+            <div class="kpi-card glass-card highlight-teal">
+              <div class="kpi-top">
+                <span>2027 Forecast Estimate</span>
+                <i class="fa-solid fa-wand-magic-sparkles kpi-icon teal"></i>
+              </div>
+              <div class="kpi-value" id="kpi2027Est">--</div>
+              <div class="kpi-meta" id="kpi2027Meta">Statistical estimate (not confirmed)</div>
+            </div>
+          </div>
+
+          <div class="charts-grid-2 mt-20">
+            <div class="glass-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h4>Historical Monthly Crime Trends</h4>
+                  <p>Chronological monthly incident counts from active dataset</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="dashMonthlyChart"></canvas></div>
+            </div>
+
+            <div class="glass-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h4>Crime Category Distribution</h4>
+                  <p>Share of recorded incidents across categories</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="dashCategoryChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="charts-grid-2 mt-20">
+            <div class="glass-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h4>Area-Wise Incident Statistics (Bengaluru)</h4>
+                  <p>Top localities by historical recorded volume</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="dashAreaChart"></canvas></div>
+            </div>
+
+            <div class="glass-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h4>Year-Wise Monthly Comparison &amp; 2027 Estimate</h4>
+                  <p>Seasonal monthly overlay across historical years vs 2027 estimates</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="dashYearlyChart"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. INTERACTIVE CRIME MAP -->
+        <section id="sec-map" class="page-section">
+          <div class="glass-card filter-bar">
+            <div class="filter-item grow">
+              <label for="mapSearchInput">Search Bengaluru Location / Crime</label>
+              <input id="mapSearchInput" type="text" placeholder="e.g. Majestic, Koramangala, Theft..." />
+            </div>
+            <div class="filter-item">
+              <label for="mapCategorySelect">Crime Category</label>
+              <select id="mapCategorySelect"><option value="All">All Categories</option></select>
+            </div>
+            <div class="filter-item">
+              <label for="mapYearSelect">Year</label>
+              <select id="mapYearSelect"><option value="All">All Years</option></select>
+            </div>
+            <div class="filter-item">
+              <label for="mapDateFrom">From Date</label>
+              <input id="mapDateFrom" type="date" />
+            </div>
+            <div class="filter-item">
+              <label for="mapDateTo">To Date</label>
+              <input id="mapDateTo" type="date" />
+            </div>
+            <div class="filter-actions">
+              <button id="mapApplyBtn" class="btn btn-primary btn-sm"><i class="fa-solid fa-filter"></i> Apply</button>
+              <button id="mapResetBtn" class="btn btn-outline btn-sm">Reset</button>
+            </div>
+          </div>
+
+          <div class="map-layout mt-16">
+            <div class="glass-card map-container-card">
+              <div class="map-toolbar">
+                <span id="mapCounterBadge" class="badge badge-blue">Loading markers...</span>
+                <div class="map-legend-inline" id="mapLegend"></div>
+              </div>
+              <div id="crimeMap" class="leaflet-box"></div>
+              <div id="mapNoGeoBanner" class="warning-banner hidden">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>The active dataset has no valid latitude/longitude coordinates. Map markers cannot be displayed without verified coordinates.</span>
+              </div>
+            </div>
+
+            <div class="glass-card side-panel">
+              <div class="card-header">
+                <div>
+                  <h4>Area-Wise Distribution</h4>
+                  <p>Click an area to focus map</p>
+                </div>
+              </div>
+              <div id="mapAreaList" class="area-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. CRIME HEATMAP -->
+        <section id="sec-heatmap" class="page-section">
+          <div class="glass-card filter-bar">
+            <div class="filter-item">
+              <label for="heatCategorySelect">Crime Category</label>
+              <select id="heatCategorySelect"><option value="All">All Categories</option></select>
+            </div>
+            <div class="filter-item">
+              <label for="heatYearSelect">Year</label>
+              <select id="heatYearSelect"><option value="All">All Years</option></select>
+            </div>
+            <div class="filter-item">
+              <label for="heatMonthSelect">Month</label>
+              <select id="heatMonthSelect">
+                <option value="All">All Months</option>
+                <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+                <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+                <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+                <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+              </select>
+            </div>
+            <div class="filter-actions">
+              <button id="heatApplyBtn" class="btn btn-teal btn-sm"><i class="fa-solid fa-fire"></i> Update Heatmap</button>
+              <button id="heatResetBtn" class="btn btn-outline btn-sm">Reset</button>
+            </div>
+          </div>
+
+          <div class="disclaimer-box mt-16">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="heatDisclaimerText">
+              This heatmap visualizes historical recorded incident concentration across Bengaluru. Higher intensity indicates more recorded incidents in the dataset, not guaranteed safety or future risk.
+            </span>
+          </div>
+
+          <div class="map-layout mt-16">
+            <div class="glass-card map-container-card">
+              <div class="map-toolbar">
+                <span id="heatCounterBadge" class="badge badge-teal">Loading heatmap...</span>
+                <div class="heat-scale">
+                  <span>Low Concentration</span>
+                  <div class="heat-gradient-bar"></div>
+                  <span>High Concentration</span>
+                </div>
+              </div>
+              <div id="crimeHeatmap" class="leaflet-box"></div>
+            </div>
+
+            <div class="glass-card side-panel">
+              <div class="card-header">
+                <div>
+                  <h4>Area Historical Counts</h4>
+                  <p>Filtered incident tally by area</p>
+                </div>
+              </div>
+              <div id="heatAreaList" class="area-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. CRIME ANALYSIS & ANOMALY DETECTION -->
+        <section id="sec-analysis" class="page-section">
+          <div class="charts-grid-2">
+            <div class="glass-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h4>Unusual Trend Detection (Statistical Anomalies)</h4>
+                  <p>Flags historical monthly spikes or drops using Z-score &amp; IQR thresholds (not future forecasts)</p>
+                </div>
+                <span id="anomalyCountBadge" class="badge badge-amber">--</span>
+              </div>
+              <div class="chart-wrap"><canvas id="anomalyChart"></canvas></div>
+            </div>
+
+            <div class="glass-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h4>Hourly Incident Pattern (24-Hour Clock)</h4>
+                  <p>Distribution of recorded incidents by hour of day</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="hourlyChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="charts-grid-2 mt-20">
+            <div class="glass-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h4>Day-of-Week Distribution</h4>
+                  <p>Recorded crime frequency across weekdays</p>
+                </div>
+                <span id="dayNightBadge" class="badge badge-blue">--</span>
+              </div>
+              <div class="chart-wrap"><canvas id="weekdayChart"></canvas></div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h4>Flagged Historical Anomalies</h4>
+                  <p>Months deviating significantly from the historical average</p>
+                </div>
+              </div>
+              <div id="anomalyTableWrap" class="table-scroll"></div>
+            </div>
+          </div>
+
+          <div class="charts-grid-2 mt-20">
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h4>Environmental Context &amp; Severity Correlation</h4>
+                  <p>Lighting, CCTV, crowd density, and police proximity metrics from dataset</p>
+                </div>
+              </div>
+              <div id="envMetricsWrap" class="table-scroll"></div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h4>Area × Top Category Matrix</h4>
+                  <p>Cross-tabulation of highest-volume areas and categories</p>
+                </div>
+              </div>
+              <div id="matrixTableWrap" class="table-scroll"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. 2027 CRIME PREDICTION -->
+        <section id="sec-prediction" class="page-section">
+          <div class="glass-card filter-bar">
+            <div class="filter-item">
+              <label for="forecastCategorySelect">Select Crime Category for 2027 Forecast</label>
+              <select id="forecastCategorySelect"><option value="All">All Categories Combined</option></select>
+            </div>
+            <div class="filter-item grow">
+              <label>Trained Time-Series Engine</label>
+              <div class="inline-info" id="forecastModelLabel">Prophet + Scikit-learn Holdout Validation</div>
+            </div>
+          </div>
+
+          <div class="disclaimer-box warning mt-16">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="forecastDisclaimerText">
+              All 2027 values shown below are model-generated statistical estimates with 80% uncertainty intervals, NOT confirmed future crime counts.
+            </span>
+          </div>
+
+          <div class="kpi-grid mt-16">
+            <div class="kpi-card glass-card highlight-teal">
+              <div class="kpi-top"><span>2027 Estimated Total</span><i class="fa-solid fa-chart-line kpi-icon teal"></i></div>
+              <div class="kpi-value" id="fcTotal2027">--</div>
+              <div class="kpi-meta" id="fcAvg2027">--</div>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-top"><span>Peak Estimated Month</span><i class="fa-solid fa-arrow-up-right-dots kpi-icon amber"></i></div>
+              <div class="kpi-value small-val" id="fcPeak2027">--</div>
+              <div class="kpi-meta" id="fcPeakMeta">--</div>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-top"><span>MAE (Mean Abs. Error)</span><i class="fa-solid fa-bullseye kpi-icon blue"></i></div>
+              <div class="kpi-value" id="fcMae">--</div>
+              <div class="kpi-meta">Avg monthly error (incidents)</div>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-top"><span>RMSE / MSE</span><i class="fa-solid fa-square-root-variable kpi-icon purple"></i></div>
+              <div class="kpi-value" id="fcRmse">--</div>
+              <div class="kpi-meta" id="fcMseMeta">--</div>
+            </div>
+          </div>
+
+          <div class="charts-grid-2 mt-20">
+            <div class="glass-card chart-card wide-chart">
+              <div class="card-header">
+                <div>
+                  <h4>Historical Trend &amp; Jan–Dec 2027 Forecast Estimates</h4>
+                  <p>Includes shaded 80% uncertainty interval around model estimates</p>
+                </div>
+              </div>
+              <div class="chart-wrap tall"><canvas id="forecastTimelineChart"></canvas></div>
+            </div>
+
+            <div class="glass-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h4>Year-Wise Comparison (Historical vs 2027 Est.)</h4>
+                  <p>Annual recorded counts vs 2027 projected annual total</p>
+                </div>
+              </div>
+              <div class="chart-wrap"><canvas id="forecastYearCompChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="charts-grid-2 mt-20">
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h4>Monthly 2027 Estimate Breakdown (Jan – Dec 2027)</h4>
+                  <p>Point estimates and 80% uncertainty bounds</p>
+                </div>
+              </div>
+              <div id="forecastTableWrap" class="table-scroll"></div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h4>Plain-English Forecast &amp; Accuracy Interpretation</h4>
+                  <p>Computed directly from model validation &amp; output</p>
+                </div>
+              </div>
+              <div id="forecastInterpretation" class="narrative-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. 2027 FORECAST MAP -->
+        <section id="sec-forecast-map" class="page-section">
+          <div class="glass-card filter-bar">
+            <div class="filter-item">
+              <label for="fcMapMonthSelect">Select 2027 Month</label>
+              <select id="fcMapMonthSelect">
+                <option value="2027-01">January 2027</option><option value="2027-02">February 2027</option>
+                <option value="2027-03" selected>March 2027</option><option value="2027-04">April 2027</option>
+                <option value="2027-05">May 2027</option><option value="2027-06">June 2027</option>
+                <option value="2027-07">July 2027</option><option value="2027-08">August 2027</option>
+                <option value="2027-09">September 2027</option><option value="2027-10">October 2027</option>
+                <option value="2027-11">November 2027</option><option value="2027-12">December 2027</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label>Map Display Mode</label>
+              <div class="toggle-group">
+                <button id="fcModeForecastBtn" class="btn btn-teal btn-sm">2027 Forecast Estimates</button>
+                <button id="fcModeHistoricalBtn" class="btn btn-outline btn-sm">Historical Monthly Avg</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="disclaimer-box mt-16">
+            <i class="fa-solid fa-circle-info"></i>
+            <span id="fcMapDisclaimer">
+              Area markers are placed strictly at empirical historical centroids from validated coordinates in the dataset. Displayed 2027 values are model estimates, not confirmed future counts.
+            </span>
+          </div>
+
+          <div class="map-layout mt-16">
+            <div class="glass-card map-container-card">
+              <div class="map-toolbar">
+                <span id="fcMapBadge" class="badge badge-teal">2027 Geographical Estimate</span>
+                <div class="fc-legend">
+                  <span class="dot low"></span> Lower Est.
+                  <span class="dot mid"></span> Moderate Est.
+                  <span class="dot high"></span> Higher Est.
+                </div>
+              </div>
+              <div id="forecastMap" class="leaflet-box"></div>
+              <div id="fcMapUnsupported" class="warning-banner hidden"></div>
+            </div>
+
+            <div class="glass-card side-panel">
+              <div class="card-header">
+                <div>
+                  <h4>Area Historical vs 2027 Estimate</h4>
+                  <p>Monthly average vs selected 2027 month</p>
+                </div>
+              </div>
+              <div id="fcAreaTableWrap" class="area-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. AI TREND EXPLAINER -->
+        <section id="sec-explainer" class="page-section">
+          <div class="glass-card section-banner">
+            <div>
+              <h3>AI Crime Trend Explainer</h3>
+              <p id="explainerHeadline">Automated plain-English intelligence derived from dataset statistics and Prophet metrics.</p>
+            </div>
+            <button id="refreshExplainerBtn" class="btn btn-primary btn-sm">
+              <i class="fa-solid fa-rotate"></i> Refresh Insights
+            </button>
+          </div>
+          <div id="explainerGrid" class="explainer-grid mt-20"></div>
+        </section>
+
+        <!-- 9. ASK CRIMESENSE AI CHATBOT -->
+        <section id="sec-chat" class="page-section">
+          <div class="chat-shell glass-card">
+            <div class="chat-header">
+              <div class="chat-avatar"><i class="fa-solid fa-robot"></i></div>
+              <div>
+                <h3>Ask CrimeSense AI</h3>
+                <p>Answers strictly from the active Bengaluru dataset, anomaly engine, and 2027 forecast outputs.</p>
+              </div>
+            </div>
+
+            <div class="chat-prompts">
+              <button class="prompt-chip" data-prompt="What are the monthly crime trends in Bengaluru?">Monthly trends in Bengaluru</button>
+              <button class="prompt-chip" data-prompt="Which crime category has the highest recorded count?">Highest crime category</button>
+              <button class="prompt-chip" data-prompt="Show the crime records for Majestic">Records for Majestic</button>
+              <button class="prompt-chip" data-prompt="Compare 2023 and 2024">Compare 2023 vs 2024</button>
+              <button class="prompt-chip" data-prompt="What are the estimated crime records for March 2027?">March 2027 estimate</button>
+              <button class="prompt-chip" data-prompt="Explain the crime heatmap">Explain heatmap</button>
+              <button class="prompt-chip" data-prompt="Summarize the forecasting results">Summarize 2027 forecast</button>
+            </div>
+
+            <div id="chatMessages" class="chat-messages">
+              <div class="chat-msg bot">
+                <div class="msg-bubble">
+                  Hello! I am <strong>CrimeSense AI</strong>. Ask me anything about the active Bengaluru crime dataset,
+                  area statistics, category counts, year comparisons, anomalies, or 2027 forecast estimates. If a piece of information isn't in the dataset, I will tell you honestly.
+                </div>
+              </div>
+            </div>
+
+            <form id="chatForm" class="chat-input-bar">
+              <input id="chatInput" type="text" placeholder="Ask a question about Bengaluru crime patterns or 2027 estimates..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Send</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 10. SMART COMPARISON -->
+        <section id="sec-compare" class="page-section">
+          <div class="glass-card filter-bar">
+            <div class="filter-item">
+              <label for="compareModeSelect">Comparison Mode</label>
+              <select id="compareModeSelect">
+                <option value="years">Compare Two Years</option>
+                <option value="months">Compare Two Months</option>
+                <option value="categories">Compare Two Crime Categories</option>
+                <option value="historical_vs_2027">Historical Year vs 2027 Estimates</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label for="compareLeftSelect">First Selection (Baseline)</label>
+              <select id="compareLeftSelect"></select>
+            </div>
+            <div class="filter-item">
+              <label for="compareRightSelect">Second Selection (Target)</label>
+              <select id="compareRightSelect"></select>
+            </div>
+            <div class="filter-actions">
+              <button id="compareRunBtn" class="btn btn-primary btn-sm"><i class="fa-solid fa-code-compare"></i> Compare</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid mt-16">
+            <div class="kpi-card glass-card">
+              <div class="kpi-top"><span id="compLeftTitle">Baseline</span></div>
+              <div class="kpi-value" id="compLeftVal">--</div>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-top"><span id="compRightTitle">Target</span></div>
+              <div class="kpi-value" id="compRightVal">--</div>
+            </div>
+            <div class="kpi-card glass-card">
+              <div class="kpi-top"><span>Net Difference</span></div>
+              <div class="kpi-value" id="compDeltaVal">--</div>
+            </div>
+            <div class="kpi-card glass-card highlight-teal">
+              <div class="kpi-top"><span>Percentage Change</span></div>
+              <div class="kpi-value" id="compPctVal">--</div>
+            </div>
+          </div>
+
+          <div class="glass-card chart-card mt-20">
+            <div class="card-header">
+              <div>
+                <h4 id="compChartTitle">Side-by-Side Comparison</h4>
+                <p id="compNote">Calculated directly from active dataset and model outputs</p>
+              </div>
+            </div>
+            <div class="chart-wrap tall"><canvas id="compareChart"></canvas></div>
+          </div>
+        </section>
+
+        <!-- 11. CRIME PATTERN CALENDAR -->
+        <section id="sec-calendar" class="page-section">
+          <div class="glass-card filter-bar">
+            <div class="filter-item">
+              <label for="calYearSelect">Year</label>
+              <select id="calYearSelect"></select>
+            </div>
+            <div class="filter-item">
+              <label for="calMonthSelect">Month</label>
+              <select id="calMonthSelect"></select>
+            </div>
+            <div class="filter-item grow">
+              <label>Month Total</label>
+              <div class="inline-info" id="calMonthTotalBadge">--</div>
+            </div>
+            <div class="cal-legend">
+              <span>0</span>
+              <span class="cal-swatch s0"></span>
+              <span class="cal-swatch s1"></span>
+              <span class="cal-swatch s2"></span>
+              <span class="cal-swatch s3"></span>
+              <span class="cal-swatch s4"></span>
+              <span>High</span>
+            </div>
+          </div>
+
+          <div class="map-layout mt-16">
+            <div class="glass-card">
+              <div class="cal-weekdays">
+                <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+              </div>
+              <div id="calendarGrid" class="calendar-grid"></div>
+            </div>
+
+            <div class="glass-card side-panel">
+              <div class="card-header">
+                <div>
+                  <h4 id="calSelectedDateTitle">Select a Date</h4>
+                  <p>Click any calendar cell to view daily stats</p>
+                </div>
+              </div>
+              <div id="calDayDetail" class="cal-day-detail">
+                <p class="muted">Click a date on the calendar to inspect recorded incidents, crime categories, and areas.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. DOWNLOAD REPORTS -->
+        <section id="sec-reports" class="page-section">
+          <div class="glass-card report-hero">
+            <div>
+              <span class="badge badge-teal">ReportLab PDF Engine</span>
+              <h3 class="mt-8">Comprehensive Analytical PDF Report</h3>
+              <p>
+                Generate and download a multi-page publication-ready PDF report containing dataset audit summaries,
+                historical monthly trend charts, category and area distributions, Bengaluru spatial visualization,
+                2027 monthly forecast tables &amp; uncertainty plots, model evaluation metrics (MAE, RMSE, MSE), and AI conclusions.
+              </p>
+              <div class="mt-16">
+                <button id="downloadReportBtn" class="btn btn-primary btn-lg">
+                  <i class="fa-solid fa-file-pdf"></i>
+                  <span>Download Full PDF Report</span>
+                </button>
+              </div>
+            </div>
+            <div class="report-checklist">
+              <h4>Included Report Sections</h4>
+              <ul>
+                <li><i class="fa-solid fa-check"></i> Project Title &amp; Dataset Audit Summary</li>
+                <li><i class="fa-solid fa-check"></i> Historical Monthly Crime Trend Chart</li>
+                <li><i class="fa-solid fa-check"></i> Crime Category &amp; Bengaluru Area Charts</li>
+                <li><i class="fa-solid fa-check"></i> Bengaluru Spatial Distribution Plot</li>
+                <li><i class="fa-solid fa-check"></i> 2027 Monthly Forecast Estimates &amp; Plot</li>
+                <li><i class="fa-solid fa-check"></i> Model Accuracy Metrics (MAE, RMSE, MSE)</li>
+                <li><i class="fa-solid fa-check"></i> AI Trend Summaries &amp; Conclusion</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="charts-grid-2 mt-20">
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h4>Active Dataset Quality Audit</h4>
+                  <p>Automated cleaning, deduplication, and coordinate verification summary</p>
+                </div>
+              </div>
+              <div id="datasetAuditPanel" class="table-scroll"></div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div>
+                  <h4>SQLite Dataset Session History</h4>
+                  <p>Recent datasets loaded and verified in this workspace</p>
+                </div>
+              </div>
+              <div id="datasetHistoryPanel" class="table-scroll"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 13. ABOUT PROJECT -->
+        <section id="sec-about" class="page-section">
+          <div class="glass-card">
+            <h3>About CrimeSense AI</h3>
+            <p class="mt-8">
+              <strong>CrimeSense AI – Intelligent Crime Pattern Analysis, Interactive Crime Mapping and 2027 Forecasting System</strong>
+              is an academic full-stack data science and geospatial intelligence platform focused on Bengaluru. It integrates
+              exploratory crime analytics, clustered and heatmap GIS visualization, statistical anomaly detection,
+              Prophet &amp; Scikit-learn time-series forecasting, natural-language explanation, and automated PDF reporting.
+            </p>
+
+            <div class="tech-grid mt-20">
+              <div class="tech-pill"><strong>Backend</strong><span>Python 3 + Flask</span></div>
+              <div class="tech-pill"><strong>Data Engine</strong><span>Pandas + NumPy</span></div>
+              <div class="tech-pill"><strong>Forecasting</strong><span>Prophet + Scikit-learn</span></div>
+              <div class="tech-pill"><strong>Charts</strong><span>Chart.js 4</span></div>
+              <div class="tech-pill"><strong>GIS &amp; Heatmap</strong><span>Leaflet.js + MarkerCluster + Leaflet.heat</span></div>
+              <div class="tech-pill"><strong>Storage &amp; PDF</strong><span>SQLite + ReportLab + Matplotlib</span></div>
+            </div>
+
+            <div class="disclaimer-box mt-20">
+              <i class="fa-solid fa-scale-balanced"></i>
+              <span>
+                <strong>Academic &amp; Ethical Forecasting Principles:</strong> CrimeSense AI computes all statistics strictly from
+                the active uploaded or local dataset without fabricating records or coordinates. Heatmaps depict historical recorded
+                incident density rather than permanent risk labels, and all 2027 forecasts represent statistical estimates with uncertainty
+                intervals rather than confirmed future crime counts.
+              </span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Dataset Upload & Column Mapping Modal -->
+  <div id="uploadModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="uploadModalTitle">Dataset Upload &amp; Column Mapping</h3>
+          <p>Upload a CSV or Excel (.xlsx / .xls) crime dataset, verify columns, and map fields.</p>
+        </div>
+        <button id="closeUploadModalBtn" class="icon-btn" aria-label="Close modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="upload-dropzone">
+          <input id="datasetFileInput" type="file" accept=".csv,.xlsx,.xls" />
+          <i class="fa-solid fa-file-csv"></i>
+          <div>
+            <strong>Choose a CSV or Excel file</strong>
+            <p>The system inspects columns, checks missing values, removes duplicates, and validates lat/lon coordinates.</p>
+          </div>
+          <button id="inspectFileBtn" class="btn btn-primary btn-sm">Inspect File</button>
+        </div>
+
+        <div id="uploadInspectResult" class="hidden mt-16">
+          <div class="inspect-stats" id="inspectStatsBar"></div>
+          <h4 class="mt-16">Map Dataset Columns</h4>
+          <p class="muted small">Auto-detected columns are preselected. Adjust any mapping if your headers differ.</p>
+          <div id="columnMappingGrid" class="mapping-grid mt-8"></div>
+          <h4 class="mt-16">Null Value Check &amp; Preview</h4>
+          <div id="nullSummaryBadges" class="null-badges mt-8"></div>
+          <div id="samplePreviewWrap" class="table-scroll mt-8"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="resetDefaultDatasetBtn" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-rotate-left"></i> Restore Default Bengaluru Dataset
+        </button>
+        <button id="applyDatasetBtn" class="btn btn-teal" disabled>
+          <i class="fa-solid fa-check"></i> Apply Dataset &amp; Retrain Models
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendor Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+  <!-- Application Scripts -->
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/maps.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
